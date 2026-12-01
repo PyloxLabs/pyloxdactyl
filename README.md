@@ -13,31 +13,9 @@ Create, deploy and manage Docker-based game servers (Minecraft, and anything you
 [![License](https://img.shields.io/badge/license-Proprietary-c81e3c)](#license)
 [![Version](https://img.shields.io/badge/panel-v1.0.0-c81e3c)](#)
 [![Daemon](https://img.shields.io/badge/daemon-rubityle%20v2.0.0-c81e3c)](#)
+[![Daemon](https://img.shields.io/badge/daemon-oxlify%20v1.0.0-c81e3c)](#)
 
 </div>
-
----
-
-## Table of contents
-
-- [Overview](#overview)
-- [Screenshots](#screenshots)
-- [Features](#features)
-- [Architecture](#architecture)
-- [Tech stack](#tech-stack)
-- [Requirements](#requirements)
-- [Installation](#installation)
-  - [1. Panel](#1-panel)
-  - [2. Daemon (per node)](#2-daemon-per-node)
-- [Configuration](#configuration)
-- [Usage](#usage)
-- [Client API](#client-api)
-- [Extensions](#extensions)
-- [Project structure](#project-structure)
-- [Internationalization](#internationalization)
-- [Security](#security)
-- [Roadmap](#roadmap)
-- [License](#license)
 
 ---
 
