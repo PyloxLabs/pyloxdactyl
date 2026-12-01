@@ -48,7 +48,7 @@ Pylox Panel is a from-scratch reimplementation of the Pterodactyl control-plane 
 | Component | Package | Role |
 | --- | --- | --- |
 | **Panel** | `pylox-panel` (`server.js`) | Web UI, authentication, database, admin area, client API. Holds *no* Docker access. |
-| **Daemon** | `rubityle` (`daemon/daemon.js`) | Runs on each node, owns Docker, creates/limits game containers, serves the live console over WebSocket and SFTP on port `2022`. |
+| **Daemon** | `rubityle/oxlify` | Runs on each node, owns Docker, creates/limits game containers, serves the live console over WebSocket and SFTP on port `2022`. Rubityle is built on JavaScript while Oxlify is built with Crystal. Both are official. |
 
 The panel never talks to Docker directly — it proxies every server action and the game console to the node's daemon over a token-authenticated HTTP/WebSocket API. This keeps the panel safe to expose outside a single machine while Docker stays where the resources actually are.
 
@@ -126,20 +126,20 @@ The panel never talks to Docker directly — it proxies every server action and 
 
 ```
                           ┌────────────────────────────┐
-        Browser  ───────► │        Pylox Panel          │
-        (HTTPS/WS)        │  Express + EJS + sessions   │
-                          │  SQLite / MySQL  •  API      │
-                          └──────────────┬──────────────┘
+        Browser  ───────► │        Pylox Panel         │
+        (HTTPS/WS)        │  Express + EJS + sessions  │
+                          │  SQLite / MySQL  •  API    │
+                          └──────────────┬─────────────┘
                                          │ token-authenticated
                                          │ HTTP + WebSocket + SFTP
                           ┌──────────────▼──────────────┐
-                          │   Rubityle daemon (per node) │
-                          │  owns Docker • console • SFTP│
+                          │     Rubityle / Oxlify       │
+                          │ owns Docker • console • SFTP│
                           └──────────────┬──────────────┘
                                          │ dockerode
                           ┌──────────────▼──────────────┐
-                          │  pylox-<uuid> game container │
-                          │   (network: pylox-servers)   │
+                          │  pylox-<uuid> game container│
+                          │   (network: pylox-servers)  │
                           └─────────────────────────────┘
 ```
 
@@ -153,7 +153,7 @@ The panel never talks to Docker directly — it proxies every server action and 
 
 **Panel** — Node.js (CommonJS), Express 4, EJS, `express-session`, `helmet`, `morgan`, `express-rate-limit`, `bcryptjs`, `nodemailer`, `ws`, `sql.js` (SQLite) / `mysql2`, `multer`, `archiver`, `unzipper`, `qrcode`, `uuid`.
 
-**Daemon (Rubityle)** — Node.js, Express, `dockerode`, `ssh2` (SFTP), `ws`, `archiver`.
+**Daemon (Rubityle)** — Node.js, Express, `dockerode`, `ssh2` (SFTP), `ws`, `archiver` / **(Oxlify)** — Crystal, C, `dockerode`, `ssh2` (SFTP).
 
 **Frontend** — server-rendered EJS, hand-written CSS (`public/css/style.css`), vanilla JS, vendored Prism + CodeJar, Geist font.
 
@@ -171,49 +171,35 @@ The panel never talks to Docker directly — it proxies every server action and 
 
 ## Installation
 
-### 1. Panel
+### Panel installation is as simple as: 
 
 ```bash
-git clone <your-repo-url> pyloxdactyl
-cd pyloxdactyl
-npm run setup        # npm install + create/migrate the database
-cp .env.example .env # or copy the sample in "Configuration" below
-npm start            # http://localhost:7956 (or APP_PORT)
+bash <(curl -fsSL https://install.panel.pylox.net)
 ```
 
 Open the panel in your browser. On a freshly created database you'll get an animated welcome screen followed by a short setup form that creates the **root administrator**; the regular register page is used for everyone else after that.
 
 > No build/bundling step is required; the panel runs directly from source.
 
-### 2. Daemon (per node)
+### Same thing with Rubityle or Oxlify
 
 On each machine that will host game servers (Linux recommended):
 
-**Option A — installer script**
+**Option A — Rubityle**
 
 ```bash
-sudo bash daemon/install.sh
+bash <(curl -fsSL https://install.rubityle.pylox.net)
 ```
 
 This installs Docker, Docker Compose and Node if missing, copies the daemon to `/opt/rubityle`, generates a `DAEMON_TOKEN`, creates a `rubityle` systemd service, and installs a `rubityle` CLI (`rubityle start|stop|restart|status|logs`).
 
-**Option B — Docker Compose**
+**Option B — Oxlify**
 
 ```bash
-cd daemon
-cp .env.example .env   # set DAEMON_TOKEN and PANEL_URL
-docker compose up -d --build
+bash <(curl -fsSL https://install.oxlify.pylox.net)
 ```
 
-**Option C — run from source (dev)**
-
-```bash
-cd daemon
-npm install
-npm start              # listens on DAEMON_PORT (default 8080)
-```
-
-Then, in the panel: **Admin → Nodes → Create Node**, enter the daemon's address (`your-server-ip:8080`) and the `DAEMON_TOKEN`. Add allocations and create your first server.
+This installs Docker, Docker Compose, Crystal, C if missing, copies the daemon to `/opt/oxlify`, compiles the software **(>2vCores required)**, generates a `DAEMON_TOKEN`, creates a `oxlify` systemd service, and installs a `oxlify` CLI (`oxlify start|stop|restart|status|logs`).
 
 ---
 
@@ -283,14 +269,14 @@ RESOURCE_MONITOR_INTERVAL_SECONDS=15
 CRASH_RESTART_COOLDOWN_SECONDS=60
 ```
 
-> **Note:** Site name, timezone, language, 2FA policy, SMTP, CAPTCHA and branding are stored in the database and edited at **Admin → Settings** — no environment variables needed. Per-node daemon URLs and tokens live in the `nodes` table (Admin → Nodes).
+> **Note:** Site name, timezone, language, 2FA policy, SMTP, CAPTCHA and branding are stored in the database and edited at **Admin → Settings** — no environment variables needed. Per-node daemon URLs and tokens live in the `nodes` table (Admin → Nodes). Configuration files may not be updated here.
 
-### npm scripts
+### Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm start` / `npm run dev` | Start the panel (`node server.js`). |
-| `npm run daemon` | Start a local daemon (`node daemon/daemon.js`). |
+| `systemctl start pyloxdactyl` / `npm start` | Start the panel |
+| `sudo rubityle start` | Start Rubityle daemon  |
 | `npm run migrate` | Create/migrate the database only (`node lib/db.js`). |
 | `npm run setup` | `npm install && node lib/db.js`. |
 
