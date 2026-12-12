@@ -316,11 +316,6 @@ For the full manifest format and API, open [`EXTENSIONS_DEVELOPMENT_GUIDE.html`]
 ├── locales/                  # en, de, fr, es, nl, pt
 ├── extensions/               # distributable extension .zip
 ├── data/                     # runtime: panel.db, extensions/, backups/, uploads/  (gitignored)
-├── daemon/                   # Rubityle daemon (own package.json)
-│   ├── daemon.js             # Docker lifecycle, console WS, SFTP, resource limits
-│   ├── sftp-server.js
-│   ├── install.sh
-│   └── Dockerfile / docker-compose.yml
 ├── EXTENSIONS_DEVELOPMENT_GUIDE.html
 └── scripts/                   # install.sh, promote-admin.js (admin recovery)
 ```
