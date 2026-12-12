@@ -2,7 +2,7 @@
 
 <img src="public/img/Pylox_no_bg.png" alt="Pylox" width="160" />
 
-# Pylox Panel
+# Pyloxdactyl
 
 **A modern, self-hosted game server management panel.**
 
